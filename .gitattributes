@@ -1,4 +1,8 @@
 * text=auto eol=lf
 *.webp binary
 *.png binary
+*.jpg binary
 *.woff2 binary
+*.gz binary
+reader/model/** -text linguist-vendored
+reader/pdf/** -text linguist-vendored

@@ -3,8 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Enough</title>
+<title>Enough: will your money last a year of study abroad?</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="description" content="Will your savings last a year of study abroad if the exchange rate moves? Enough replays your budget on real past rates and finds the smallest change that helps.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Enough">
+<meta property="og:description" content="Will your money last a year of study abroad if the exchange rate moves?">
+<meta property="og:url" content="https://mmrksmm.github.io/enough/">
+<meta property="og:image" content="https://mmrksmm.github.io/enough/light/preview.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="light/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -47,15 +58,18 @@
     <label class="f wide"><span data-t="host">We pay for study and life in</span><select id="host"></select></label>
     <label class="f"><span data-t="cost">The whole year costs</span><input id="cost" type="number" inputmode="numeric" min="1" step="100"></label>
     <label class="f"><span data-t="spare">Spare on top, %</span><input id="spare" type="number" inputmode="numeric" min="0" max="100" step="1"></label>
-    <details>
-      <summary data-t="more">Adjust months, tuition, interest and fee</summary>
-      <div class="row">
-        <label class="f"><span data-t="months">Months</span><input id="months" type="number" inputmode="numeric" min="4" max="12" step="1"></label>
-        <label class="f"><span data-t="share">Tuition, % of it</span><input id="share" type="number" inputmode="numeric" min="0" max="90" step="5"></label>
-        <label class="f"><span data-t="interest">Interest, % a year</span><input id="interest" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label>
-        <label class="f"><span data-t="fee">Exchange fee, %</span><input id="fee" type="number" inputmode="decimal" min="0" max="20" step="0.1"></label>
-      </div>
-    </details>
+    <div class="wide adj">
+      <a class="fromL" href="#mail" data-t="fromL">Fill this in from the university’s letter</a>
+      <details>
+        <summary data-t="more">Adjust months, tuition, interest and fee</summary>
+        <div class="row">
+          <label class="f"><span data-t="months">Months</span><input id="months" type="number" inputmode="numeric" min="4" max="12" step="1"></label>
+          <label class="f"><span data-t="share">Tuition, % of it</span><input id="share" type="number" inputmode="numeric" min="0" max="90" step="5"></label>
+          <label class="f"><span data-t="interest">Interest, % a year</span><input id="interest" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label>
+          <label class="f"><span data-t="fee">Exchange fee, %</span><input id="fee" type="number" inputmode="decimal" min="0" max="20" step="0.1"></label>
+        </div>
+      </details>
+    </div>
   </form>
 </section>
 
@@ -129,18 +143,23 @@
 </section>
 
 <section class="band letter" id="mail">
-  <div class="tray out" style="--n:3"><div class="tray" style="--n:2"><div class="tray" style="--n:1"><div class="paper" id="letter" lang="en">
-    <p>Dear student,</p>
-    <p>We are pleased to offer you a place on our one-year course. Teaching starts on 1 September 2027 and ends on 30 June 2028.</p>
-    <p>The tuition fee for the year is €7,200, payable in two equal parts. Students usually need about €780 a month for rent, food and transport.</p>
-    <p>Admissions Office</p>
-  </div></div></div></div>
+  <div class="tray out" style="--n:3"><div class="tray" style="--n:2"><div class="tray" style="--n:1">
+    <div class="paper" id="letter" lang="en" tabindex="0" role="region" aria-labelledby="aiH"><p>Dear student,</p><p>We are pleased to offer you a place on our one-year course. Teaching starts on 1 September 2027 and ends on 30 June 2028.</p><p>The tuition fee for the year is €7,200, payable in two equal parts. Students usually need about €780 a month for rent, food and transport.</p><p>Admissions Office</p></div>
+    <textarea class="paper" id="own" lang="en" spellcheck="false" maxlength="30000" aria-label="Your letter" hidden></textarea>
+  </div></div></div>
   <div>
-    <h2 data-t="aiH">Start from the university’s letter</h2>
-    <p data-t="ai1">The marked words are what the AI will find in a letter: the tuition, the monthly costs and the dates. It puts them into the form, and you check every number. The calculation itself never uses AI, and you can always type everything by hand.</p>
-    <p id="demo" data-t="ai2"><b>This is a demo with a sample letter.</b> The letter is invented and the AI is not connected yet.</p>
-    <button id="useLetter" type="button" data-t="useLetter">Put these numbers into the form</button>
+    <h2 id="aiH" data-t="aiH">Start from the university’s letter</h2>
+    <p data-t="ai1">Paste the letter you got. A small AI model finds the tuition, the monthly costs and the dates, and marks the exact words it took them from. You check every number before it goes into the form.</p>
+    <p data-t="ai2">The AI works on your own device, so the letter is not sent anywhere. It reads letters in English. The first time it loads 25 MB.</p>
+    <div class="acts"><button id="readB" type="button" data-t="readB">Read this letter</button><button id="ownB" class="quiet" type="button"></button><button id="pdfB" class="quiet" type="button" data-t="pdfB" hidden>Open a PDF</button><input id="pdf" type="file" accept=".pdf,.txt,application/pdf,text/plain" tabindex="-1" aria-hidden="true" hidden></div>
+    <progress id="letterP" max="1" value="0" aria-labelledby="letterN" hidden></progress>
     <p id="letterN" role="status"></p>
+    <div id="found" hidden>
+      <label class="f"><span data-t="gT">Tuition for the year</span><span class="sum"><input id="gT" type="number" inputmode="numeric" min="0" step="1"><i class="cur"></i></span></label><p id="gTn"></p>
+      <label class="f"><span data-t="gL">Living costs for a month</span><span class="sum"><input id="gL" type="number" inputmode="numeric" min="1" step="1"><i class="cur"></i></span></label><p id="gLn"></p>
+      <label class="f"><span data-t="gM">Months of study</span><span class="sum"><input id="gM" type="number" inputmode="numeric" min="4" max="12" step="1"></span></label><p id="gMn"></p>
+      <button id="useLetter" type="button" data-t="useLetter">Put these numbers into the form</button>
+    </div>
   </div>
 </section>
 
@@ -152,7 +171,7 @@
     <h3 data-t="no">It does not</h3>
     <ul data-t="noL"><li>predict exchange rates</li><li>use AI in the calculation: it is ordinary arithmetic, so you can check it</li><li>ask who you are, or save or send what you type</li><li>exchange or move any money</li></ul>
     <h3 data-t="testH">We tested the advice on years it had not seen</h3>
-    <p data-t="test">We took 13 savings currencies against the euro, the dollar and the pound, 627 past September starts in all, and each time showed the program only what was known by then. Without any change 21 starts ran out of money. The smallest change it suggested would have saved 5 of those 21. The others ran out anyway, because a new fall can be harder than the past suggests. A bolder rule, exchange half at once and keep it for the end, would have lasted in all 627. We found that rule after seeing the results, so take it as a hint and not as proof.</p>
+    <p data-t="test">We took all 26 savings currencies with a long history against the euro, the dollar and the pound, 1,392 past September starts in all, and each time showed the program only what was known by then. Without any change 34 starts ran out of money. Exchanging the small part it suggested would have saved 5 of those 34, and paying all tuition on day one would have saved 23. The others ran out anyway, because a new fall can be harder than the past suggests. A bolder rule, exchange half at once and keep it for the end, would have lasted in all 1,392. We found that rule after seeing the results, so take it as a hint and not as proof.</p>
     <h3 data-t="limH">What not to trust blindly</h3>
     <p data-t="lim">Past rates do not predict future ones. Neighbouring starts look alike: 253 starts cover only about 22 years, so they are not 253 separate tests. Prices in the host country do not rise here, and savings interest is the same for every year. These are official rates. A bank or a street exchange may give a worse one, and some countries limit how much you may exchange. If you exchange early and your own currency then rises, you lose that gain. This is an educational tool, not financial advice.</p>
     <h3 data-t="srcH">Sources</h3>

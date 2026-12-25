@@ -388,7 +388,7 @@ $('pick').addEventListener('pointermove', e => {
   const b = strip.getBoundingClientRect(), k = clamp(Math.floor((e.clientX - b.left - PAD) / (b.width - PAD * 2) * runs.length), 0, runs.length - 1);
   if (order[k] !== sel) slide(k);
 });
-$('lang').onclick = () => { S.lang = ru() ? 'en' : 'ru'; fill(); update(); if (mine) tellLetter(lastRead); };
+$('lang').onclick = () => { S.lang = ru() ? 'en' : 'ru'; fill(); update(); if (mine) tellLetter(lastRead); letterWords(); };
 // For browsers and frames that refuse the clipboard.
 const copyOld = text => {
   const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(t); t.select();
@@ -417,21 +417,85 @@ canvas.addEventListener('pointermove', e => {
 canvas.addEventListener('pointerup', e => { if (finger) touch(e); finger = null; });
 canvas.addEventListener('pointercancel', () => finger = null);
 
-// ---------- the letter (letter.js reads it, this part only shows and fills) ----------
-const FROM_LETTER = ['host', 'cost', 'months', 'share'];
+// ---------- the letter (letter.js reads it, this part shows what was found and fills the form) ----------
+const FROM_LETTER = ['host', 'cost', 'months', 'share'], GOT = { tuition: 'gT', living: 'gL', months: 'gM' };
 let mine = null;                                             // the person's own numbers, to put back
+let got = null, typing = false, reading = false, own = false, trouble = '';
 const forget = () => { mine = null; $('filled').hidden = true; FROM_LETTER.forEach(k => $(k).classList.remove('check')); };
-const markLetter = quotes => { let n = 0; $('letter').querySelectorAll('p').forEach(p => {
-  const text = p.textContent, spots = Object.entries(quotes).flatMap(([k, l]) => l.map(q => [text.indexOf(q), q.length, k])).filter(x => x[0] >= 0).sort((a, b) => a[0] - b[0]);
-  let at = 0; const parts = [];
-  for (const [i, long, k] of spots) if (i >= at) { const m = document.createElement('mark'); m.textContent = text.slice(i, i + long); m.dataset.k = k; m.style.setProperty('--i', n++); parts.push(text.slice(at, i), m); at = i + long; }
-  p.replaceChildren(...parts, text.slice(at));
-}); };
+// Shows a letter as paragraphs, with a mark on every place a number was taken from.
+const showLetter = (text, quotes = {}) => {
+  const spots = Object.entries(quotes).flatMap(([k, l]) => l.map(q => ({ ...q, k }))).sort((a, b) => a.at - b.at); let n = 0;
+  $('letter').replaceChildren(...[...text.matchAll(/[^\n]+(?:\n[^\n]+)*/g)].map(({ 0: part, index: from }) => {
+    const p = document.createElement('p'); let at = 0;
+    for (const s of spots) if (s.at - from >= at && s.end - from <= part.length) {
+      const m = document.createElement('mark'); m.textContent = part.slice(s.at - from, s.end - from); m.dataset.k = s.k; m.style.setProperty('--i', n++);
+      p.append(part.slice(at, s.at - from), m); at = s.end - from;
+    }
+    p.append(part.slice(at)); return p;
+  }));
+};
+const SAMPLE = [...$('letter').children].map(p => p.textContent).join('\n\n');
+// Where each number came from and what was done to it, in the words of the letter.
+const PER = { month: ['per month', 'в месяц'], week: ['per week', 'в неделю'], semester: ['per semester', 'за семестр'], term: ['per term', 'за триместр'], year: ['per year', 'в год'], school: ['for the year', 'за год'], whole: ['in total', 'всего'] };
+const origin = k => {
+  if (!got.quotes[k]) return ru() ? 'В письме этого нет. Впиши своё число.' : 'The letter does not say. Type your own number.';
+  const words = got.quotes[k].map(q => q.text.replace(/\s+/g, ' '));
+  if (k === 'months') return words.join(' – ') + (got.whole > 12 ? ru() ? `. Это ${got.whole} мес., а здесь планируется один год.` : `. That is ${got.whole} months, and one year is planned here.` : '');
+  const { per, times, low } = got.how[k], t = times === 1 ? '' : times > 1 ? ` × ${num(times, { maximumFractionDigits: 2 })}` : ` ÷ ${num(1 / times, { maximumFractionDigits: 2 })}`;
+  return (ru() ? `«${words[0]}»` : `“${words[0]}”`) + (per ? ' ' + PER[per][+ru()] : '') + (low ? ru() ? ', взято большее' : ', the higher one' : '') + t;
+};
+// Touching a number shows its place in the letter.
+const point = k => {
+  const m = $('letter').querySelector(`mark[data-k=${k}]`); if (!m) return;
+  const box = $('letter').getBoundingClientRect(), b = m.getBoundingClientRect(); if (b.top < box.top + 20 || b.bottom > box.bottom - 20) $('letter').scrollBy({ top: b.top - box.top - box.height / 3, behavior: lively ? 'smooth' : 'auto' });
+  $('letter').querySelectorAll('mark').forEach(e => { e.classList.remove('look'); if (e.dataset.k === k) { e.offsetWidth; e.classList.add('look'); } });
+};
+for (const k in GOT) { $(GOT[k]).addEventListener('focus', () => point(k)); $(GOT[k] + 'n').onclick = () => point(k); }
+const letterWords = () => {
+  $('ownB').textContent = own && !typing ? (ru() ? 'Изменить текст' : 'Change the text') : typing ? (ru() ? 'Вернуть пример' : 'Back to the sample') : (ru() ? 'Вставить своё письмо' : 'Paste my own letter');
+  $('own').placeholder = ru() ? 'Вставь сюда текст письма или перетащи PDF' : 'Paste the text of your letter here, or drop a PDF';
+  $('letterN').textContent = trouble && trouble[+ru()];
+  if (got) { for (const k in GOT) $(GOT[k] + 'n').textContent = origin(k); document.querySelectorAll('.cur').forEach(e => e.textContent = got.currency || S.host); }
+};
+const letterState = () => {
+  $('letter').hidden = typing; $('own').hidden = !typing; $('pdfB').hidden = !typing; $('found').hidden = !got; $('readB').hidden = !!got;
+  $('readB').disabled = $('ownB').disabled = $('pdfB').disabled = reading; $('letterP').hidden = !reading; $('mail').classList.toggle('busy', reading); letterWords();
+};
+const say2 = (en, rus) => { trouble = en ? [en, rus] : ''; $('letterN').textContent = trouble && trouble[+ru()]; };
+$('ownB').onclick = () => {
+  got = null; say2(); $('letter').classList.remove('on');
+  if (typing) { typing = own = false; showLetter(SAMPLE); } else typing = own = true;
+  letterState(); if (typing) $('own').focus();
+};
+$('readB').onclick = async () => {
+  const text = typing ? $('own').value : SAMPLE; if (typing && text.trim().length < 40) { say2('Paste the letter first.', 'Сначала вставь письмо.'); return $('own').focus(); }
+  reading = true; const bar = $('letterP'); bar.removeAttribute('value'); say2('Opening the reader', 'Открываем чтение'); letterState(); let stage = '';
+  const tell = m => {
+    const now = m.load ? 'load' : 'read'; bar.value = m.load ? m.load / m.of * .8 : .8 + m.step / m.of * .2; if (now === stage) return; stage = now;
+    if (m.load) say2('Loading the AI, 25 MB, only this once', 'Загружаем ИИ, 25 МБ, только в первый раз'); else say2('Reading the letter', 'Читаем письмо');
+  };
+  try {
+    const r = await readLetter(text, tell); got = r; typing = false; showLetter(r.text, r.quotes); $('letter').scrollTop = 0; say2();
+    if (!r.quotes.tuition && !r.quotes.living && !r.quotes.months) { got = null; typing = own; say2('Nothing was found. Is it an admission letter in English? You can also type the numbers into the form at the top.', 'Ничего не нашлось. Это точно письмо о зачислении на английском? Числа можно ввести и руками, в форме наверху.'); }
+    else { $('gT').value = r.tuition ?? ''; $('gL').value = r.living ?? ''; $('gM').value = r.months ? Math.max(4, r.months) : r.whole ? 12 : ''; }
+  } catch { say2(location.protocol === 'file:' ? 'The reader works only when the page is opened from a website, not from a file.' : 'The reader could not start. Check the connection and try again, or type the numbers into the form at the top.',
+    location.protocol === 'file:' ? 'Чтение работает, только когда страница открыта с сайта, а не из файла.' : 'Чтение не запустилось. Проверь связь и попробуй ещё раз или введи числа в форме наверху.'); }
+  reading = false; letterState(); $('letter').classList.remove('on'); if (got) { $('letter').offsetWidth; $('letter').classList.add('on'); $('found').classList.toggle('late', lively); }
+};
+const takeFile = async f => {
+  if (!f || reading) return; typing = own = true; got = null; letterState(); say2('Opening the file', 'Открываем файл');
+  try { const text = f.size < 2e7 ? (await openLetter(f)).trim() : ''; $('own').value = text.slice(0, 30000); if (text.length < 40) say2('There is no text in this file, only a picture. Type the numbers into the form at the top.', 'В этом файле нет текста, только картинка. Введи числа в форме наверху.'); else say2(); }
+  catch { say2('This file could not be opened. Copy the text of the letter and paste it here.', 'Файл не открылся. Скопируй текст письма и вставь сюда.'); }
+};
+$('pdfB').onclick = () => $('pdf').click(); $('pdf').onchange = e => { takeFile(e.target.files[0]); e.target.value = ''; };
+const tray = document.querySelector('.tray.out');
+tray.addEventListener('dragover', e => { e.preventDefault(); tray.classList.add('drop'); }); tray.addEventListener('dragleave', () => tray.classList.remove('drop'));
+tray.addEventListener('drop', e => { e.preventDefault(); tray.classList.remove('drop'); const f = e.dataTransfer.files[0]; if (f) takeFile(f); });
 // What was marked in the letter flies into the form, each to its own field.
 const FIELD = { tuition: 'share', living: 'cost', months: 'months' };
 const liftWords = () => !lively ? [] : [...$('letter').querySelectorAll('mark')].map((m, i, all) => {
-  let b = m.getClientRects()[0]; if (b.bottom < 0 || b.top > innerHeight) b = $('useLetter').getBoundingClientRect();
-  const chip = document.createElement('span'); chip.className = 'chip'; chip.ariaHidden = 'true'; chip.textContent = m.textContent; document.body.append(chip);
+  let b = m.getClientRects()[0]; const paper = $('letter').getBoundingClientRect(); if (b.bottom < Math.max(0, paper.top) || b.top > Math.min(innerHeight, paper.bottom)) b = $('useLetter').getBoundingClientRect();
+  const chip = document.createElement('span'); chip.className = 'chip'; chip.ariaHidden = 'true'; chip.textContent = m.textContent.replace(/\s+/g, ' '); document.body.append(chip);
   const at = (x, y) => `translate(${x}px,${y}px)`, from = at(b.left, b.top), rest = at((innerWidth - chip.offsetWidth) / 2, innerHeight * .42 + (i - (all.length - 1) / 2) * 46);
   chip.style.transform = rest; chip.animate([{ transform: from }, { transform: rest }], { duration: 520, delay: i * 60, easing: 'cubic-bezier(.3,0,.1,1)', fill: 'backwards' });
   return { chip, rest, to: $(FIELD[m.dataset.k]) };
@@ -447,16 +511,12 @@ const landWords = async words => {
     });
   });
 };
-// Turns what was read into the four fields of the form. Anything missing keeps the person's own number.
+// Turns the three checked numbers into the four fields of the form.
 const applyLetter = r => {
   const before = mine || { ...S }, next = { ...S, ...NONE };
   if (HOSTS.includes(r.currency)) next.host = r.currency;
   if (next.home === next.host) next.home = S.host !== next.host ? S.host : next.host === 'EUR' ? 'USD' : 'EUR';
-  if (r.months >= LIMITS.months[0] && r.months <= LIMITS.months[1]) next.months = Math.round(r.months);
-  if (r.tuition > 0 && r.living > 0) {
-    next.cost = Math.round(r.tuition + r.living * next.months);
-    next.share = Math.min(LIMITS.share[1], Math.round(r.tuition / next.cost * 100));
-  }
+  next.months = r.months; next.cost = Math.round(r.tuition + r.living * r.months); next.share = Math.min(LIMITS.share[1], Math.round(r.tuition / next.cost * 100));
   S = next; fill(); update(false); mine = before; tellLetter(r);
   FROM_LETTER.filter(k => S[k] !== before[k]).forEach(k => $(k).classList.add('check'));
   $('form').querySelector('details').open = true; $('filled').hidden = false;
@@ -464,23 +524,17 @@ const applyLetter = r => {
 };
 let lastRead = null;
 const tellLetter = r => {
-  lastRead = r;
-  const full = r.tuition > 0 && r.living > 0, sum = full && `${cash(r.tuition, S.host)} + ${S.months} × ${cash(r.living, S.host)} = ${cash(S.cost, S.host)}`;
-  $('filledT').textContent = (LETTER_DEMO ? (ru() ? 'Числа из примера письма. ' : 'Numbers from the sample letter. ') : (ru() ? 'Числа из письма. ' : 'Numbers from the letter. '))
-    + (full ? sum + '. ' : (ru() ? 'Сумм в письме не хватило, введи их руками. ' : 'The letter does not give all the sums, so type them yourself. ')) + (ru() ? 'Проверь каждое.' : 'Check each one.');
+  lastRead = r; const life = `${S.months} × ${cash(r.living, S.host)}`;
+  $('filledT').textContent = (ru() ? 'Числа из письма. ' : 'Numbers from the letter. ') + (r.tuition ? `${cash(r.tuition, S.host)} + ${life}` : life) + ` = ${cash(S.cost, S.host)}.`;
 };
-$('useLetter').onclick = async e => {
-  const b = e.currentTarget; b.disabled = true; $('letterN').textContent = '';
-  try { const r = await readLetter($('letter').textContent); markLetter(r.quotes || {}); const words = liftWords(); applyLetter(r); landWords(words); }
-  catch { $('letterN').textContent = ru() ? 'Письмо прочитать не вышло. Введи числа в форму руками.' : 'The letter could not be read. Type the numbers into the form.'; }
-  b.disabled = false;
+$('useLetter').onclick = () => {
+  const r = { currency: got.currency || S.host }, wrong = Object.entries(GOT).find(([k, id]) => { const e = $(id); r[k] = Math.round(parseFloat(e.value)); return e.value === '' || !(r[k] >= +e.min) || e.max && r[k] > +e.max; });
+  if (wrong) { say2(wrong[0] === 'months' ? 'Type the months of study, from 4 to 12.' : 'One number is missing. Type your own.', wrong[0] === 'months' ? 'Впиши, сколько месяцев длится учёба, от 4 до 12.' : 'Одного числа не хватает. Впиши своё.'); return $(wrong[1]).focus(); }
+  say2(); const words = liftWords(); applyLetter(r); landWords(words);
 };
 $('undoLetter').onclick = () => { S = { ...mine, lang: S.lang }; forget(); fill(); update(false); $('cost').focus(); };
 FROM_LETTER.forEach(k => $(k).addEventListener('change', e => e.target.classList.remove('check')));
-$('demo').hidden = !LETTER_DEMO;
-if (LETTER_DEMO) readLetter('').then(r => markLetter(r.quotes));
-
-seen($('fall'), .35, pour); seen($('crashes'), .25); seen($('bars'), .4); seen($('letter'), .5);
+seen($('fall'), .35, pour); seen($('crashes'), .25); seen($('bars'), .4);
 document.querySelectorAll('.how li').forEach(e => seen(e, .4));
 // The arc at the end comes up with the scroll like a sunrise.
 const foot = document.querySelector('footer');
@@ -494,7 +548,7 @@ if (lively) [document.querySelector('.top'), $('form')].forEach(e => e.addEventL
 const resized = new ResizeObserver(() => { if (!runs.length) return; drawHow(); if (!busy && !pouring) { tall = heights(); dots = place(); drawBeams(); draw(); mark(); } });
 const boot = saved => {
   S = { ...START, ...(saved && RATES[saved.home] && RATES[saved.host] ? saved : {}) };
-  fill(); update(false); [canvas, strip, $('how1')].forEach(e => resized.observe(e));
+  fill(); update(false); letterState(); [canvas, strip, $('how1')].forEach(e => resized.observe(e));
   document.fonts?.ready.then(() => { draw(); drawHow(); });
 };
 boot();
