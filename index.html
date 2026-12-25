@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Enough</title>
+<meta name="description" content="Will your savings last a year of study abroad if the exchange rate moves? Enough replays your budget on real past rates and finds the smallest change that helps.">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top glass">
+  <a class="logo" href="#start"><svg viewBox="0 0 26 26" aria-hidden="true"><path d="M3 15V9M8 15V4M13 15V7M23 15V5"/><path class="low" d="M18 17v7"/></svg>Enough</a>
+  <nav>
+    <a href="#saves" data-t="saves">What saves the year</a>
+    <a href="#crash" data-t="navCrash">Crash test</a>
+    <a href="#plan" data-t="plan">A plan for the family</a>
+    <a href="#how" data-t="howH">How it works</a>
+    <a href="#mail" data-t="navMail">University letter</a>
+  </nav>
+  <button id="lang" type="button" lang="ru">Русский</button>
+</header>
+
+<main>
+<section class="hero" id="start">
+  <div class="view" id="view">
+    <canvas id="strip" aria-hidden="true"></canvas>
+    <div class="say">
+      <h1 data-t="h1">Will your money last a year of study abroad?</h1>
+      <p id="setup"><b id="pair"></b> <a href="#form" data-t="change">Change</a></p>
+      <p id="result" role="status"></p>
+    </div>
+    <div class="sky" id="sky">
+      <input id="pick" type="range" min="0" step="1">
+      <span class="pole" id="pole" aria-hidden="true"></span>
+      <div class="ends">
+        <p class="key"><span class="k bad" data-t="kBad">ran out early</span><span class="k ok" data-t="kOk">lasted</span><span class="k saved" id="kSaved" data-t="kSaved">saved by your choice</span></p>
+        <label for="pick" data-t="pick">Every beam is a course started in one past month, from the hardest start to the easiest. The higher it rises, the more money was left. Move along them.</label>
+      </div>
+    </div>
+    <div class="story glass"></div>
+  </div>
+  <form id="form" class="glass" autocomplete="off">
+    <div id="filled" class="wide" hidden><p id="filledT"></p><button id="undoLetter" type="button" data-t="undoLetter">Put my own numbers back</button></div>
+    <label class="f wide"><span data-t="home">We save in</span><select id="home"></select></label>
+    <label class="f wide"><span data-t="host">We pay for study and life in</span><select id="host"></select></label>
+    <label class="f"><span data-t="cost">The whole year costs</span><input id="cost" type="number" inputmode="numeric" min="1" step="100"></label>
+    <label class="f"><span data-t="spare">Spare on top, %</span><input id="spare" type="number" inputmode="numeric" min="0" max="100" step="1"></label>
+    <details>
+      <summary data-t="more">Adjust months, tuition, interest and fee</summary>
+      <div class="row">
+        <label class="f"><span data-t="months">Months</span><input id="months" type="number" inputmode="numeric" min="4" max="12" step="1"></label>
+        <label class="f"><span data-t="share">Tuition, % of it</span><input id="share" type="number" inputmode="numeric" min="0" max="90" step="5"></label>
+        <label class="f"><span data-t="interest">Interest, % a year</span><input id="interest" type="number" inputmode="decimal" min="0" max="60" step="0.5"></label>
+        <label class="f"><span data-t="fee">Exchange fee, %</span><input id="fee" type="number" inputmode="decimal" min="0" max="20" step="0.1"></label>
+      </div>
+    </details>
+  </form>
+</section>
+
+<section class="saves" id="saves">
+  <div class="desk">
+    <h2 data-t="saves">What saves the year</h2>
+    <p id="target"></p>
+    <div class="levers">
+      <div class="lever">
+        <label for="swap" data-t="swap">Exchange part now and keep it for the end</label><output id="swapV" for="swap"></output>
+        <input id="swap" type="range" min="0" max="100" step="5">
+        <button id="swapB" type="button"></button>
+      </div>
+      <div class="lever">
+        <label for="extra" data-t="extra">Save more</label><output id="extraV" for="extra"></output>
+        <input id="extra" type="range" min="0" max="100" step="1">
+        <button id="extraB" type="button"></button>
+      </div>
+      <div class="lever">
+        <label for="prepay" data-t="prepay">Pay all tuition on day one</label><input id="prepay" type="checkbox">
+        <p id="prepayN"></p>
+      </div>
+      <button id="reset" type="button" data-t="reset">Undo these changes</button>
+    </div>
+  </div>
+  <div class="cloth">
+    <div class="fall" id="fall">
+      <canvas id="threads" aria-hidden="true"></canvas>
+      <p id="now" role="status"></p>
+      <span class="most" data-t="most">more left</span>
+    </div>
+    <div class="story"></div>
+    <p class="read" data-t="read">Every dot is a course started in one past month, at the real rates. Right of the line the money lasted to the end, left of it it did not. The further right, the more was left.</p>
+  </div>
+</section>
+
+<section class="band proof">
+  <div class="crash" id="crash">
+    <h2 data-t="crash">If a famous crash hit your currency</h2>
+    <p data-t="crashN">Your plan, your changes included, against five real falls to the dollar. Useful when the history of your own currency is short or calm.</p>
+    <ul id="crashes"></ul>
+    <button id="crashB" type="button"></button>
+  </div>
+  <div class="plan" id="plan">
+    <h2 data-t="plan">A plan for the family</h2>
+    <div id="sheet"></div>
+    <button id="copy" type="button" data-t="copy">Copy the plan</button>
+  </div>
+</section>
+
+<section class="why">
+  <div>
+    <h2 data-t="whyH">They save in one currency and pay in another</h2>
+    <p data-t="why1">Nearly 7.3 million students are studying abroad. Many are helped by their families, whose savings sit in their own currency. When that currency falls, study costs more, even though the university changed nothing.</p>
+    <p data-t="why2">In May 2024 some Nigerian students at Teesside University in the UK were told to leave the country. The naira had collapsed and they had fallen behind on their fees. The university says it had offered payment plans.</p>
+    <p data-t="why3">The study budget calculator we checked uses a single rate. Enough shows what would have happened to your budget in every year that already took place.</p>
+  </div>
+  <figure>
+    <figcaption data-t="barsH">What 1,000 euros cost in Turkish lira each September</figcaption>
+    <div id="bars"></div>
+  </figure>
+</section>
+
+<section class="band how" id="how">
+  <h2 data-t="howH">How it works</h2>
+  <ol>
+    <li><canvas id="how1" aria-hidden="true"></canvas><p data-t="how1"><b>We take real exchange rates.</b> One rate for the start of each month. Most come from the European Central Bank, the earliest from 1999.</p></li>
+    <li><canvas id="how2" aria-hidden="true"></canvas><p data-t="how2"><b>We start the course in every month of that history.</b> For the lira and the euro that gives 253 starts. In each one you pay for living once a month and for tuition in two parts. Your own currency is spent first, and money exchanged early waits for the end.</p></li>
+    <li><canvas id="how3" aria-hidden="true"></canvas><p data-t="how3"><b>We look for the smallest change.</b> The program raises the exchange or the savings step by step until the money lasts in at least 95% of cases.</p></li>
+  </ol>
+</section>
+
+<section class="band letter" id="mail">
+  <div class="tray out" style="--n:3"><div class="tray" style="--n:2"><div class="tray" style="--n:1"><div class="paper" id="letter" lang="en">
+    <p>Dear student,</p>
+    <p>We are pleased to offer you a place on our one-year course. Teaching starts on 1 September 2027 and ends on 30 June 2028.</p>
+    <p>The tuition fee for the year is €7,200, payable in two equal parts. Students usually need about €780 a month for rent, food and transport.</p>
+    <p>Admissions Office</p>
+  </div></div></div></div>
+  <div>
+    <h2 data-t="aiH">Start from the university’s letter</h2>
+    <p data-t="ai1">The marked words are what the AI will find in a letter: the tuition, the monthly costs and the dates. It puts them into the form, and you check every number. The calculation itself never uses AI, and you can always type everything by hand.</p>
+    <p id="demo" data-t="ai2"><b>This is a demo with a sample letter.</b> The letter is invented and the AI is not connected yet.</p>
+    <button id="useLetter" type="button" data-t="useLetter">Put these numbers into the form</button>
+    <p id="letterN" role="status"></p>
+  </div>
+</section>
+
+<section class="band real">
+  <h2 data-t="realH">What it does and what it does not</h2>
+  <div class="facts">
+    <h3 data-t="yes">It does</h3>
+    <ul data-t="yesL"><li>replay your budget on real past rates</li><li>find the smallest change that helps</li><li>test the plan against known crashes</li><li>give you a plan to copy, in English or Russian</li></ul>
+    <h3 data-t="no">It does not</h3>
+    <ul data-t="noL"><li>predict exchange rates</li><li>use AI in the calculation: it is ordinary arithmetic, so you can check it</li><li>ask who you are, or save or send what you type</li><li>exchange or move any money</li></ul>
+    <h3 data-t="testH">We tested the advice on years it had not seen</h3>
+    <p data-t="test">We took 13 savings currencies against the euro, the dollar and the pound, 627 past September starts in all, and each time showed the program only what was known by then. Without any change 21 starts ran out of money. The smallest change it suggested would have saved 5 of those 21. The others ran out anyway, because a new fall can be harder than the past suggests. A bolder rule, exchange half at once and keep it for the end, would have lasted in all 627. We found that rule after seeing the results, so take it as a hint and not as proof.</p>
+    <h3 data-t="limH">What not to trust blindly</h3>
+    <p data-t="lim">Past rates do not predict future ones. Neighbouring starts look alike: 253 starts cover only about 22 years, so they are not 253 separate tests. Prices in the host country do not rise here, and savings interest is the same for every year. These are official rates. A bank or a street exchange may give a worse one, and some countries limit how much you may exchange. If you exchange early and your own currency then rises, you lose that gain. This is an educational tool, not financial advice.</p>
+    <h3 data-t="srcH">Sources</h3>
+    <p data-t="src">European Central Bank reference rates to November 2026, through the CurrencyConverter package; for 16 currencies, open exchange-api snapshots from March 2024 to December 2026; UNESCO, 2023 data; University World News, and The Star citing the BBC, 23 May 2024.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <p data-t="made">Made for the Global FinTech Innovation Challenge 2026</p>
+  <strong>Enough</strong>
+</footer>
+
+<script src="rates.js"></script>
+<script src="calc.js"></script>
+<script src="words.js"></script>
+<script src="letter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
