@@ -49,9 +49,10 @@ python -m http.server 8000
 node tests/calc.js        the calculation, on cases that can be worked out by hand
 node tests/backtest.js    the advice, on 1,392 past Septembers; the page quotes these numbers
 node tests/letters.js     the reader, on the 24 letters of the last check
+python tests/second.py    the calculation again, written separately in Python, on 4,000 random plans
 ```
 
-They need only Node.js. `node tests/letters.js test` reads the 24 letters of the check before that one, and `node tests/letters.js tune` the 72 letters the reader was adjusted on.
+They need only Node.js, and Python for the last one. `node tests/letters.js test` reads the 24 letters of the check before that one, and `node tests/letters.js tune` the 72 letters the reader was adjusted on.
 
 ## Files
 
