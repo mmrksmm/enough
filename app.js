@@ -77,10 +77,25 @@ const share = (list, p) => list.length ? list.sort((a, b) => a - b)[Math.floor((
 
 // The beams stand on the line where the pole ends.
 const ground = () => pole.getBoundingClientRect().bottom - strip.getBoundingClientRect().top;
+// On a wide screen the words stand over the left beams. For every line of text: the last beam under it and the height it may have.
+const roof = () => {
+  const box = strip.getBoundingClientRect(), line = ground(), n = runs.length, words = document.createRange();
+  return [...document.querySelectorAll('.say > *')].flatMap(e => { words.selectNodeContents(e); return [...words.getClientRects()]; })
+    .filter(r => r.width).map(r => [clamp(Math.floor((r.right + 16 - box.left - PAD) / (box.width - PAD * 2) * n), 0, n - 1), line - (r.bottom - box.top) - 20]);
+};
 const heights = () => {
   const all = [...before, ...runs].map(endOf), small = innerWidth < 900, H = small ? pole.getBoundingClientRect().bottom - $('sky').getBoundingClientRect().top - 10 : ground() - 92, D = small ? 30 : 40;
   const up = Math.max(.02, share(all.filter(v => v > 0), .97)), down = Math.max(.02, ...all.map(v => -v));
-  return order.map(i => runs[i].ok ? 6 + (H - 6) * Math.min(1, endOf(runs[i]) / up) ** .8 : -5 - (D - 5) * -endOf(runs[i]) / down);
+  const part = i => Math.min(1, endOf(runs[i]) / up);
+  let curve = .8, most = 1;
+  if (!small) for (const [k, room] of roof()) {
+    if (!runs[order[k]].ok) continue;
+    const t = part(order[k]), want = clamp((room - 6) / (H - 6), .02, 1);
+    // A steeper curve keeps the right side tall. When nearly all beams are equal it cannot help, so the whole picture gets lower.
+    if (t < 1) curve = Math.max(curve, Math.min(2.6, Math.log(want) / Math.log(t)));
+    most = Math.min(most, want / t ** 2.6);
+  }
+  return order.map(i => runs[i].ok ? 6 + (H - 6) * most * part(i) ** curve : -5 - (D - 5) * -endOf(runs[i]) / down);
 };
 // A small copy of the picture stretched back over it gives a faint air of light around the beams.
 const tiny = document.createElement('canvas');
