@@ -95,6 +95,13 @@
     return out;
   };
 
+  // Sums in a currency the page has no plan for. They are not read, but the person should know why.
+  const FOREIGN = [
+    ['RUB', '₽|RUB|RUR', 'roubles?|rubles?'], ['BYN', 'BYN', 'belarusian (?:roubles?|rubles?)'], ['KZT', '₸|KZT', '(?:kazakh(?:stani)? )?tenge'], ['UAH', '₴|UAH', '(?:ukrainian )?hryvni?as?'], ['UZS', 'UZS', '(?:uzbek )?soums?|uzbek sums?'],
+    ['INR', '₹|INR', '(?:indian )?rupees?'], ['AED', 'AED', '(?:uae )?dirhams?'], ['THB', '฿|THB', '(?:thai )?baht'], ['ILS', '₪|ILS|NIS', '(?:israeli )?(?:new )?shekels?'], ['BRL', 'R\\$|BRL', '(?:brazilian )?rea(?:l|is)'], ['ZAR', 'ZAR', '(?:south african )?rand']
+  ].map(([code, sign, word]) => [code, new RegExp(`(?<![A-Za-z])(?:${sign})\\.?\\s?${NUMBER}|${NUMBER}\\s?(?:(?:${sign})(?![A-Za-z])|(?:${word})(?![a-z]))`, 'i')]);
+  const foreign = text => (FOREIGN.find(f => f[1].test(text)) || [null])[0];
+
   // ---------- dates ----------
   const MONTH = '(jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|june?|july?|aug(?:ust)?|sept?(?:ember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)';
   const DAY = '(\\d{1,2})(?:\\s?(?:st|nd|rd|th))?', month = s => 'janfebmaraprmayjunjulaugsepoctnovdec'.indexOf(s.slice(0, 3).toLowerCase()) / 3;
@@ -128,6 +135,6 @@
   // "four terms a year", "three trimesters": how many times a sum "per term" is paid. Three if the letter does not say.
   const terms = text => { const m = text.match(/\b(two|three|four|2|3|4) (?:\w+ )?(?:terms|trimesters|quarters)\b/i); return m ? +m[1] || COUNT.indexOf(m[1].toLowerCase()) + 1 : 3; };
 
-  root.Find = { sums, dates, lengths, terms, sentence, number };
+  root.Find = { sums, foreign, dates, lengths, terms, sentence, number };
   if (typeof module !== 'undefined') module.exports = root.Find;
 })(typeof self !== 'undefined' ? self : {});

@@ -8,6 +8,7 @@
 //     living: 780,           // for one month
 //     months: 10,            // length of the course up to a year
 //     whole: 10,             // its full length, may be longer than a year
+//     foreign: null,         // 'RUB' when all sums are in a currency the page does not plan in
 //     quotes: { tuition: [{ at, end, text }], living: [...], months: [...] },   // the exact words each number came from
 //     how: { tuition: { value, per, times }, living: { value, per, times, low } }   // "2,300 per semester, times 2"
 //   }

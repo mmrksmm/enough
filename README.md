@@ -33,7 +33,7 @@ The first reading loads 25 MB, which the browser keeps.
 
 The reader was tuned on made-up letters and then tried on 24 new ones with four values in each. The first run got 91 of 96 values right and read 19 of the 24 letters without a mistake. Three of the mistakes were empty fields and two were wrong numbers. They have been fixed since, so the first run is the fair number to look at. Real letters may be harder than made-up ones.
 
-It reads English letters, as text or as a PDF with text in it. Scans and photos don't work.
+It reads English letters, as text or as a PDF with text in it. Scans and photos don't work. The sums have to be in one of the 22 currencies the page can plan in. If a letter is in roubles, for example, the page says so.
 
 ## Run it
 

@@ -96,7 +96,7 @@
   // reads text and returns { currency, tuition, living, months, whole, quotes, how }. Anything the letter does not say is null.
   // euros(value, currency) says how much a sum is in euros, it is used only for sums without "per month" or "per year".
   const read = async (text, { net, tokens, euros = v => v, tick }) => {
-    const sums = Find.sums(text), dates = Find.dates(text), lengths = Find.lengths(text), quotes = {}, how = {}, out = { currency: null, tuition: null, living: null, months: null, whole: null, quotes, how }, score = {};
+    const sums = Find.sums(text), dates = Find.dates(text), lengths = Find.lengths(text), quotes = {}, how = {}, out = { currency: null, tuition: null, living: null, months: null, whole: null, foreign: sums.length ? null : Find.foreign(text), quotes, how }, score = {};
     const quote = ({ at, end }) => ({ at, end, text: text.slice(at, end) });
     const ask = async (key, places) => {
       const v = places.length ? await judge(net, tokens, text, places, ASK[key], tick) : (ASK[key].forEach(() => tick?.()), []);

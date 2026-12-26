@@ -452,7 +452,10 @@ const showLetter = (text, quotes = {}) => {
 const SAMPLE = [...$('letter').children].map(p => p.textContent).join('\n\n');
 // Where each number came from and what was done to it, in the words of the letter.
 const PER = { month: ['per month', 'в месяц'], week: ['per week', 'в неделю'], semester: ['per semester', 'за семестр'], term: ['per term', 'за триместр'], year: ['per year', 'в год'], school: ['for the year', 'за год'], whole: ['in total', 'всего'] };
+// The page has no plan for some currencies, and the person should hear that and not "nothing was found".
+const MONEY = { RUB: ['roubles', 'рублях'], BYN: ['Belarusian roubles', 'белорусских рублях'], KZT: ['tenge', 'тенге'], UAH: ['hryvnias', 'гривнах'], UZS: ['Uzbek soums', 'узбекских сумах'], INR: ['rupees', 'рупиях'], AED: ['dirhams', 'дирхамах'], THB: ['baht', 'батах'], ILS: ['shekels', 'шекелях'], BRL: ['Brazilian reais', 'бразильских реалах'], ZAR: ['rand', 'рэндах'] };
 const origin = k => {
+  if (!got.quotes[k] && k !== 'months' && got.foreign) return ru() ? `В письме суммы в ${MONEY[got.foreign][1]}, учёбу в этой валюте сервис не считает. Впиши своё число.` : `The letter gives sums in ${MONEY[got.foreign][0]}, and this page cannot plan studies in that currency. Type your own number.`;
   if (!got.quotes[k]) return ru() ? 'В письме этого нет. Впиши своё число.' : 'The letter does not say. Type your own number.';
   const words = got.quotes[k].map(q => q.text.replace(/\s+/g, ' '));
   if (k === 'months') return words.join(' – ') + (got.whole > 12 ? ru() ? `. Это ${got.whole} мес., а здесь планируется один год.` : `. That is ${got.whole} months, and one year is planned here.` : '');
@@ -491,7 +494,11 @@ $('readB').onclick = async () => {
   };
   try {
     const r = await readLetter(text, tell); got = r; typing = false; showLetter(r.text, r.quotes); $('letter').scrollTop = 0; say2();
-    if (!r.quotes.tuition && !r.quotes.living && !r.quotes.months) { got = null; typing = own; say2('Nothing was found. Is it an admission letter in English? You can also type the numbers into the form at the top.', 'Ничего не нашлось. Это точно письмо о зачислении на английском? Числа можно ввести и руками, в форме наверху.'); }
+    if (!r.quotes.tuition && !r.quotes.living && !r.quotes.months) {
+      got = null; typing = own; const m = MONEY[r.foreign];
+      if (m) say2(`The sums in this letter are in ${m[0]}, and this page cannot plan studies in that currency. It works with euros, dollars, pounds and ${HOSTS.length - 3} more, the full list is in the form at the top.`, `Суммы в этом письме в ${m[1]}, а учёбу в этой валюте сервис не считает. Он работает с евро, долларом, фунтом и ещё ${HOSTS.length - 3} валютами, весь список в форме наверху.`);
+      else say2('Nothing was found. Is it an admission letter in English? You can also type the numbers into the form at the top.', 'Ничего не нашлось. Это точно письмо о зачислении на английском? Числа можно ввести и руками, в форме наверху.');
+    }
     else { $('gT').value = r.tuition ?? ''; $('gL').value = r.living ?? ''; $('gM').value = r.months ? Math.max(4, r.months) : r.whole ? 12 : ''; }
   } catch { say2(location.protocol === 'file:' ? 'The reader works only when the page is opened from a website, not from a file.' : 'The reader could not start. Check the connection and try again, or type the numbers into the form at the top.',
     location.protocol === 'file:' ? 'Чтение работает, только когда страница открыта с сайта, а не из файла.' : 'Чтение не запустилось. Проверь связь и попробуй ещё раз или введи числа в форме наверху.'); }
